@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FlowCal - Continuous rolling timeline calendar</title>
+  <meta name="description" content="Plan your future without month boundaries. A continuous rolling timeline calendar.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  
+  <!-- Preconnect and load modern Outfit Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- External stylesheet -->
+  <link rel="stylesheet" href="style.css?v=5">
+  <!-- Google Identity Services SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- SVG Icon Sprite for fast local rendering and offline compatibility -->
+  <svg style="display: none;">
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </symbol>
+    <symbol id="icon-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <circle cx="12" cy="12" r="3"></circle>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"></polyline>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      <line x1="10" y1="11" x2="10" y2="17"></line>
+      <line x1="14" y1="11" x2="14" y2="17"></line>
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+      <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+    </symbol>
+    <symbol id="icon-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="17 8 12 3 7 8"></polyline>
+      <line x1="12" y1="3" x2="12" y2="15"></line>
+    </symbol>
+    <symbol id="icon-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+      <circle cx="12" cy="7" r="4"></circle>
+    </symbol>
+  </svg>
+
+  <!-- Modern Responsive Layout Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Left Sidebar (Visible on Desktop, Drawer on Tablet/Mobile) -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <path d="M8 14h8M9 18h6"></path>
+        </svg>
+        <span class="brand-name">FlowCal</span>
+      </div>
+      
+      <div class="sidebar-actions">
+        <button id="sidebar-add-event-btn" class="sidebar-btn primary-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#icon-plus"></use></svg>
+          <span data-i18n="addEvent">Add Event</span>
+        </button>
+        <button id="sidebar-today-btn" class="sidebar-btn secondary-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#icon-today"></use></svg>
+          <span data-i18n="goToToday">Go to Today</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <h4 class="sidebar-section-title" data-i18n="viewDuration">View Duration</h4>
+        <div class="sidebar-duration-selector">
+          <select id="sidebar-duration-select" class="sidebar-select">
+            <option value="14" data-i18n="opt2Weeks">2 Weeks (14d)</option>
+            <option value="21" data-i18n="opt3Weeks">3 Weeks (21d)</option>
+            <option value="28" data-i18n="opt4Weeks">4 Weeks (28d)</option>
+            <option value="custom" data-i18n="optCustom">Custom...</option>
+          </select>
+          <input type="number" id="sidebar-custom-days" class="sidebar-days-input hidden" min="7" max="56" value="21">
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <h4 class="sidebar-section-title" data-i18n="categories">Categories</h4>
+        <div class="sidebar-categories-list">
+          <div class="sidebar-cat-item">
+            <span class="cat-dot" style="background-color: var(--personal-color);"></span>
+            <span data-i18n="catPersonal">Personal</span>
+          </div>
+          <div class="sidebar-cat-item">
+            <span class="cat-dot" style="background-color: var(--school-color);"></span>
+            <span data-i18n="catSchool">Study</span>
+          </div>
+          <div class="sidebar-cat-item">
+            <span class="cat-dot" style="background-color: var(--work-color);"></span>
+            <span data-i18n="catWork">Work</span>
+          </div>
+          <div class="sidebar-cat-item">
+            <span class="cat-dot" style="background-color: var(--health-color);"></span>
+            <span data-i18n="catHealth">Fitness</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-settings-btn" class="sidebar-footer-btn tooltip" aria-label="Open Settings">
+          <svg class="icon"><use href="#icon-settings"></use></svg>
+          <span class="tooltip-text" data-i18n="settings">Settings</span>
+        </button>
+        <button id="sidebar-theme-toggle-btn" class="sidebar-footer-btn theme-toggle tooltip" aria-label="Toggle Theme">
+          <span class="toggle-icon icon-sun-el"><svg class="icon"><use href="#icon-sun"></use></svg></span>
+          <span class="toggle-icon icon-moon-el"><svg class="icon"><use href="#icon-moon"></use></svg></span>
+          <span class="tooltip-text" data-i18n="theme">Theme</span>
+        </button>
+        <button id="sidebar-shortcuts-btn" class="sidebar-footer-btn tooltip" aria-label="Keyboard Shortcuts">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+            <line x1="6" y1="8" x2="6.01" y2="8"></line>
+            <line x1="10" y1="8" x2="10.01" y2="8"></line>
+            <line x1="14" y1="8" x2="14.01" y2="8"></line>
+            <line x1="18" y1="8" x2="18.01" y2="8"></line>
+            <line x1="6" y1="12" x2="6.01" y2="12"></line>
+            <line x1="18" y1="12" x2="18.01" y2="12"></line>
+            <line x1="7" y1="16" x2="17" y2="16"></line>
+          </svg>
+          <span class="tooltip-text" data-i18n="keyboardShortcutsTitle">Keyboard Shortcuts</span>
+        </button>
+        <div class="sidebar-lang-container">
+          <select id="sidebar-language-select" class="sidebar-lang-select">
+            <option value="en">EN</option>
+            <option value="ko">KO</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Calendar Area -->
+    <div class="app-main-container" id="app-main-container">
+      
+      <!-- Main Header -->
+      <header class="app-header">
+        <div class="header-top">
+          <div class="title-area">
+            <!-- Sidebar Hamburger menu toggle for Tablet/Mobile -->
+            <button id="menu-toggle-btn" class="header-icon-btn menu-btn" aria-label="Toggle Menu">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <h1 class="app-title">FlowCal</h1>
+            <span id="current-view-info" class="current-view-subtitle" data-i18n="currentView">Loading view...</span>
+          </div>
+          
+          <div class="header-actions">
+            <!-- User Profile Button -->
+            <button id="user-profile-btn" class="header-icon-btn profile-btn tooltip" aria-label="User Profile" data-i18n-aria="profile">
+              <img id="user-avatar" class="user-avatar-img hidden" src="" alt="Profile">
+              <svg id="user-placeholder-icon" class="icon"><use href="#icon-user"></use></svg>
+              <span class="tooltip-text" data-i18n="profile">Profile</span>
+            </button>
+            <button id="search-toggle-btn" class="header-icon-btn tooltip" aria-label="Search" data-i18n-aria="search">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span class="tooltip-text" data-i18n="search">Search</span>
+            </button>
+            <button id="today-btn" class="header-icon-btn tooltip" aria-label="Go to Today">
+              <svg class="icon"><use href="#icon-today"></use></svg>
+              <span class="tooltip-text" data-i18n="goToToday">Go to Today</span>
+            </button>
+            <button id="settings-btn" class="header-icon-btn tooltip settings-mobile-only" aria-label="Open Settings">
+              <svg class="icon"><use href="#icon-settings"></use></svg>
+              <span class="tooltip-text" data-i18n="settings">Settings</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar Row (Hidden by default) -->
+        <div id="search-bar-row" class="search-bar-row hidden">
+          <input type="text" id="search-input" class="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search events...">
+          <button id="clear-search-btn" class="clear-search-btn" aria-label="Clear Search">
+            <svg class="icon"><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="header-calendar-nav">
+          <button id="prev-week-btn" class="nav-arrow-btn" aria-label="Previous Week">
+            <svg class="icon"><use href="#icon-chevron-left"></use></svg>
+          </button>
+          
+          <!-- View Duration Quick Selector -->
+          <div class="duration-quick-selector">
+            <select id="toolbar-duration-select" class="toolbar-select">
+              <option value="14" data-i18n="opt2Weeks">2 Weeks (14d)</option>
+              <option value="21" data-i18n="opt3Weeks">3 Weeks (21d)</option>
+              <option value="28" data-i18n="opt4Weeks">4 Weeks (28d)</option>
+              <option value="custom" data-i18n="optCustom">Custom...</option>
+            </select>
+            <input type="number" id="toolbar-custom-days" class="toolbar-days-input hidden" min="7" max="56" value="21">
+          </div>
+
+          <span id="date-range-display" class="date-range-text" data-i18n="loadingRange">Loading range...</span>
+          <button id="next-week-btn" class="nav-arrow-btn" aria-label="Next Week">
+            <svg class="icon"><use href="#icon-chevron-right"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Weekdays Header (e.g., S M T W T F S) -->
+      <div id="weekdays-bar" class="weekdays-container"></div>
+
+      <!-- Calendar Viewport -->
+      <main class="calendar-viewport" id="calendar-viewport-area">
+        <div class="calendar-slider" id="calendar-slider-container">
+          <div id="active-grid" class="calendar-grid"></div>
+          <div id="incoming-grid" class="calendar-grid"></div>
+        </div>
+        
+        <!-- Instructions overlay (disappears on interaction) -->
+        <div id="swipe-overlay" class="swipe-overlay-info">
+          <div class="swipe-hand-animation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 11h.01M16 14h.01M8 14h.01M12 17h.01M12 8a4 4 0 014 4v3.5a4.5 4.5 0 01-9 0V12a4 4 0 014-4z" />
+            </svg>
+          </div>
+          <span data-i18n="swipeHint">Swipe Left/Right to slide weeks</span>
+        </div>
+      </main>
+
+      <!-- Mobile/Tablet Event List Panel (Syncs active selected date details) -->
+      <section class="selected-day-panel mobile-events-panel" id="mobile-events-panel">
+        <div class="panel-header">
+          <h2 id="selected-day-title" class="selected-day-heading" data-i18n="selectDate">Select a date</h2>
+          <span id="selected-day-badge" class="selected-day-sub" data-i18n="today">Today</span>
+        </div>
+        <div id="selected-events-list" class="events-list">
+          <!-- Dynamic events go here -->
+        </div>
+      </section>
+
+      <!-- Mobile Tab View: Schedule Panel (Visible on Mobile under Schedule Tab) -->
+      <section class="mobile-tab-view hidden" id="mobile-schedule-tab">
+        <div class="mobile-section-header">
+          <h3 data-i18n="upcomingEvents">Upcoming Events</h3>
+        </div>
+        <div id="mobile-upcoming-list" class="mobile-schedule-list">
+          <!-- Upcoming list elements dynamically generated -->
+        </div>
+        <div class="mobile-section-header" style="margin-top: 20px;">
+          <h3 data-i18n="dDayReminders">D-Day Countdown</h3>
+        </div>
+        <div id="mobile-dday-list" class="mobile-dday-list">
+          <!-- Dday elements dynamically generated -->
+        </div>
+      </section>
+
+      <!-- Mobile Tab View: Settings Panel (Visible on Mobile under Settings Tab) -->
+      <section class="mobile-tab-view hidden" id="mobile-settings-tab">
+        <!-- Re-rendered options similar to settings-sheet content inside mobile view flow -->
+        <div class="mobile-settings-container" id="mobile-settings-container">
+          <!-- Populated dynamically / bound to settings logic -->
+        </div>
+      </section>
+      
+      <!-- Mobile Bottom Navigation (Only visible on Mobile viewports) -->
+      <nav class="bottom-nav" id="bottom-nav">
+        <button class="bottom-nav-btn active" data-tab="calendar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span data-i18n="tabCalendar">Calendar</span>
+        </button>
+        <button class="bottom-nav-btn" data-tab="schedule">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <circle cx="3" cy="6" r="1"></circle>
+            <circle cx="3" cy="12" r="1"></circle>
+            <circle cx="3" cy="18" r="1"></circle>
+          </svg>
+          <span data-i18n="tabSchedule">Schedule</span>
+        </button>
+        <button class="bottom-nav-btn" data-tab="settings">
+          <svg class="icon"><use href="#icon-settings"></use></svg>
+          <span data-i18n="settings">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Floating Action Button for adding events (Visible on Mobile) -->
+      <button id="add-event-btn" class="fab-btn" aria-label="Add Event" data-i18n-aria="addEvent">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+      </button>
+
+    </div>
+
+    <!-- Right Panel (Visible on Desktop & Tablet) -->
+    <aside class="app-right-panel" id="app-right-panel">
+      <!-- Today's Schedule -->
+      <div class="panel-section">
+        <div class="panel-section-header">
+          <h3 class="panel-section-title" data-i18n="todaysSchedule">Today's Schedule</h3>
+          <span id="right-today-badge" class="panel-date-badge">Today</span>
+        </div>
+        <div id="right-today-events" class="right-panel-events-list">
+          <!-- Loaded dynamically in app.js -->
+        </div>
+      </div>
+      
+      <!-- Upcoming Events (Next 7 Days) -->
+      <div class="panel-section">
+        <h3 class="panel-section-title" data-i18n="upcomingEvents">Upcoming Events</h3>
+        <div id="right-upcoming-events" class="right-panel-events-list">
+          <!-- Loaded dynamically in app.js -->
+        </div>
+      </div>
+
+      <!-- D-Day Reminders -->
+      <div class="panel-section">
+        <h3 class="panel-section-title" data-i18n="dDayReminders">D-Day Countdown</h3>
+        <div id="right-dday-reminders" class="right-panel-dday-list">
+          <!-- Loaded dynamically in app.js -->
+        </div>
+      </div>
+
+      <!-- Quick Add Inline Form -->
+      <div class="panel-section quick-add-section">
+        <h3 class="panel-section-title" data-i18n="quickAddTitle">Quick Add Event</h3>
+        <form id="quick-add-form" class="quick-add-form" novalidate>
+          <input type="text" id="quick-title-field" class="quick-add-input" data-i18n-placeholder="quickTitlePlaceholder" placeholder="Event title..." required>
+          <div class="quick-add-row">
+            <input type="time" id="quick-time-field" class="quick-add-input" value="12:00">
+            <select id="quick-cat-field" class="quick-add-input">
+              <option value="personal" data-i18n="catPersonal">Personal</option>
+              <option value="school" data-i18n="catSchool">Study</option>
+              <option value="work" data-i18n="catWork">Work</option>
+              <option value="health" data-i18n="catHealth">Fitness</option>
+            </select>
+          </div>
+          <button type="submit" class="quick-add-btn" data-i18n="saveEvent">Save Event</button>
+        </form>
+      </div>
+    </aside>
+
+  </div> <!-- App Layout Wrapper -->
+
+  <!-- Overlay Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop"></div>
+
+  <!-- Bottom Sheet: Keyboard Shortcuts helper modal -->
+  <div id="shortcuts-modal" class="bottom-sheet shortcuts-modal-sheet">
+    <div class="sheet-drag-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n="keyboardShortcutsTitle">Keyboard Shortcuts</h3>
+      <button id="close-shortcuts-btn" class="sheet-close-btn" aria-label="Close Shortcuts">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-content">
+      <div class="shortcut-list">
+        <div class="shortcut-item"><kbd>T</kbd> <span data-i18n="shortcutToday">Go to Today</span></div>
+        <div class="shortcut-item"><kbd>←</kbd> or <kbd>A</kbd> <span data-i18n="shortcutPrev">Previous week / view duration</span></div>
+        <div class="shortcut-item"><kbd>→</kbd> or <kbd>D</kbd> <span data-i18n="shortcutNext">Next week / view duration</span></div>
+        <div class="shortcut-item"><kbd>N</kbd> <span data-i18n="shortcutNew">Create new event</span></div>
+        <div class="shortcut-item"><kbd>/</kbd> <span data-i18n="shortcutSearch">Focus search input</span></div>
+        <div class="shortcut-item"><kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> <span data-i18n="shortcutDuration">Set view to 2, 3, or 4 weeks</span></div>
+        <div class="shortcut-item"><kbd>Esc</kbd> <span data-i18n="shortcutEsc">Close modals / Clear selection</span></div>
+        <div class="shortcut-item"><kbd>?</kbd> <span data-i18n="shortcutHelp">Show this help menu</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Multi-select bar (Visible when multiple events are selected) -->
+  <div id="multi-select-bar" class="multi-select-bar hidden">
+    <div class="multi-select-content">
+      <span id="multi-select-count">0 items selected</span>
+      <div class="multi-select-actions">
+        <button id="multi-delete-btn" class="multi-delete-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-trash"></use></svg>
+          <span data-i18n="deleteSelected">Delete Selected</span>
+        </button>
+        <button id="multi-clear-btn" class="multi-clear-btn" aria-label="Clear Selection">
+          <svg class="icon"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Premium Hover Tooltip element -->
+  <div id="calendar-tooltip" class="calendar-tooltip hidden"></div>
+
+  <!-- Slide-Up Bottom Sheet: Event Form (Create/Edit) -->
+  <div id="event-form-sheet" class="bottom-sheet">
+    <div class="sheet-drag-handle"></div>
+    <div class="sheet-header">
+      <h3 id="form-title" data-i18n="createEvent">Create New Event</h3>
+      <button id="close-form-btn" class="sheet-close-btn" aria-label="Close Form">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <form id="event-form" class="sheet-form" novalidate>
+      <input type="hidden" id="event-id-field">
+      
+      <div class="form-group">
+        <label for="event-title-field" class="form-label" data-i18n="eventTitle">Event Title</label>
+        <input type="text" id="event-title-field" class="form-input" data-i18n-placeholder="eventTitlePlaceholder" placeholder="e.g. MATH101 Midterm, Gym Workout" required>
+        <span class="error-msg" id="title-error" data-i18n="titleRequired">Title is required.</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="event-date-field" class="form-label" data-i18n="date">Date</label>
+          <input type="date" id="event-date-field" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label for="event-time-field" class="form-label" data-i18n="time">Time</label>
+          <input type="time" id="event-time-field" class="form-input">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="checkbox-row">
+          <input type="checkbox" id="event-allday-field">
+          <label for="event-allday-field" data-i18n="allDayEvent">All-Day Event</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="category">Category</label>
+        <div class="category-chips-wrapper">
+          <label class="chip-container">
+            <input type="radio" name="category" value="personal" checked>
+            <span class="chip chip-personal" data-i18n="catPersonal">Personal</span>
+          </label>
+          <label class="chip-container">
+            <input type="radio" name="category" value="school">
+            <span class="chip chip-school" data-i18n="catSchool">Study</span>
+          </label>
+          <label class="chip-container">
+            <input type="radio" name="category" value="work">
+            <span class="chip chip-work" data-i18n="catWork">Work</span>
+          </label>
+          <label class="chip-container">
+            <input type="radio" name="category" value="health">
+            <span class="chip chip-health" data-i18n="catHealth">Fitness</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="event-notes-field" class="form-label" data-i18n="notesOptional">Notes (Optional)</label>
+        <textarea id="event-notes-field" class="form-input form-textarea" data-i18n-placeholder="notesPlaceholder" placeholder="Add room number, zoom links, details..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="delete-event-form-btn" class="form-btn btn-danger hidden" data-i18n="deleteEvent">Delete Event</button>
+        <button type="submit" id="save-event-btn" class="form-btn btn-primary" data-i18n="saveEvent">Save Event</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Detail Overlay Modal -->
+  <div id="event-detail-modal" class="bottom-sheet">
+    <div class="sheet-drag-handle"></div>
+    <div class="sheet-header">
+      <span id="detail-category-badge" class="badge">Category</span>
+      <button id="close-detail-btn" class="sheet-close-btn" aria-label="Close Details">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <div class="detail-body">
+      <h3 id="detail-title" class="detail-event-title">Event Title</h3>
+      
+      <div class="detail-meta">
+        <div class="detail-meta-item">
+          <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="detail-datetime-text">Date & Time</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4 class="detail-section-title" data-i18n="notes">Notes</h4>
+        <p id="detail-notes-text" class="detail-notes-content" data-i18n="noNotes">No extra notes.</p>
+      </div>
+
+      <div class="detail-actions">
+        <button id="edit-detail-btn" class="form-btn btn-secondary">
+          <svg class="btn-icon"><use href="#icon-edit"></use></svg>
+          <span data-i18n="edit">Edit</span>
+        </button>
+        <button id="delete-detail-btn" class="form-btn btn-danger">
+          <svg class="btn-icon"><use href="#icon-trash"></use></svg>
+          <span data-i18n="delete">Delete</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Up Bottom Sheet: Settings -->
+  <div id="settings-sheet" class="bottom-sheet">
+    <div class="sheet-drag-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n="settings">Settings</h3>
+      <button id="close-settings-btn" class="sheet-close-btn" aria-label="Close Settings">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-content">
+      
+      <!-- Preference: Language -->
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="language">Language</span>
+          <span class="option-desc" data-i18n="languageDesc">Select display language</span>
+        </div>
+        <div class="selector-container">
+          <select id="language-select" class="settings-select">
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Preference: View Duration -->
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="viewDuration">Default View Duration</span>
+          <span class="option-desc" data-i18n="viewDurationDesc">Select starting view duration</span>
+        </div>
+        <div class="selector-container duration-settings-group">
+          <select id="settings-duration-select" class="settings-select">
+            <option value="14" data-i18n="opt2Weeks">2 Weeks (14d)</option>
+            <option value="21" data-i18n="opt3Weeks">3 Weeks (21d)</option>
+            <option value="28" data-i18n="opt4Weeks">4 Weeks (28d)</option>
+            <option value="custom" data-i18n="optCustom">Custom...</option>
+          </select>
+          <input type="number" id="settings-custom-days" class="settings-days-input hidden" min="7" max="56" value="21">
+        </div>
+      </div>
+
+      <!-- Preference: Theme -->
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="theme">Theme</span>
+          <span class="option-desc" data-i18n="themeDesc">Toggle light or dark interface</span>
+        </div>
+        <div class="toggle-container">
+          <button id="theme-toggle-btn" class="theme-toggle-control" aria-label="Toggle Theme">
+            <span class="toggle-icon icon-sun-el"><svg class="icon"><use href="#icon-sun"></use></svg></span>
+            <span class="toggle-icon icon-moon-el"><svg class="icon"><use href="#icon-moon"></use></svg></span>
+            <span class="toggle-slider"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preference: Start of Week -->
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="startOfWeek">Start of Week</span>
+          <span class="option-desc" data-i18n="startOfWeekDesc">Select starting weekday</span>
+        </div>
+        <div class="selector-container">
+          <select id="start-day-select" class="settings-select">
+            <option value="0" data-i18n="sunday">Sunday</option>
+            <option value="1" data-i18n="monday">Monday</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Preference: Customize Category Colors -->
+      <div class="settings-option-vertical">
+        <div class="option-info">
+          <span class="option-title" data-i18n="categoryColors">Category Colors</span>
+          <span class="option-desc" data-i18n="categoryColorsDesc">Customize event category highlights</span>
+        </div>
+        <div class="color-pickers-grid">
+          <div class="color-picker-item">
+            <span class="color-dot" id="color-dot-personal" style="background-color: var(--personal-color);"></span>
+            <label for="color-input-personal" data-i18n="catPersonal">Personal</label>
+            <input type="color" id="color-input-personal" value="#FF6B6B">
+          </div>
+          <div class="color-picker-item">
+            <span class="color-dot" id="color-dot-school" style="background-color: var(--school-color);"></span>
+            <label for="color-input-school" data-i18n="catSchool">Study</label>
+            <input type="color" id="color-input-school" value="#2EC4B6">
+          </div>
+          <div class="color-picker-item">
+            <span class="color-dot" id="color-dot-work" style="background-color: var(--work-color);"></span>
+            <label for="color-input-work" data-i18n="catWork">Work</label>
+            <input type="color" id="color-input-work" value="#4361EE">
+          </div>
+          <div class="color-picker-item">
+            <span class="color-dot" id="color-dot-health" style="background-color: var(--health-color);"></span>
+            <label for="color-input-health" data-i18n="catHealth">Fitness</label>
+            <input type="color" id="color-input-health" value="#F77F00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Account & Sync Settings -->
+      <div class="settings-section-divider" data-i18n="accountSettings">Account & Sync</div>
+      
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="syncToggleLabel">Enable Cloud Sync</span>
+          <span class="option-desc" id="sync-settings-desc">Sync settings and events to local backup database</span>
+        </div>
+        <div class="toggle-container">
+          <input type="checkbox" id="settings-sync-checkbox" class="sync-checkbox" style="width: 18px; height: 18px; accent-color: var(--primary-color); cursor: pointer;">
+        </div>
+      </div>
+      
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="googleClientIdLabel">Google Client ID</span>
+          <span class="option-desc">Supply Google Cloud Client ID for Google Sign In</span>
+        </div>
+        <div class="selector-container">
+          <input type="text" id="settings-client-id-input" class="settings-days-input client-id-input" style="width: 170px; text-align: left; padding: 6px; border-radius: var(--radius-sm);" placeholder="e.g. 123-abc.apps.googleusercontent.com">
+        </div>
+      </div>
+
+      <!-- Backup & Recovery -->
+      <div class="settings-section-divider" data-i18n="dataManagement">Data Management</div>
+
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="backupRestore">Backup & Restore</span>
+          <span class="option-desc" data-i18n="backupRestoreDesc">Export or import event database</span>
+        </div>
+        <div class="btn-group-row">
+          <button id="export-data-btn" class="settings-action-btn">
+            <svg class="action-btn-icon"><use href="#icon-export"></use></svg>
+            <span data-i18n="export">Export</span>
+          </button>
+          <button id="import-data-btn" class="settings-action-btn">
+            <svg class="action-btn-icon"><use href="#icon-import"></use></svg>
+            <span data-i18n="import">Import</span>
+          </button>
+          <input type="file" id="import-file-input" accept=".json" style="display: none;">
+        </div>
+      </div>
+
+      <!-- Reset options -->
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="resetDemo">Reset Demo Data</span>
+          <span class="option-desc" data-i18n="resetDemoDesc">Reload initial test events</span>
+        </div>
+        <button id="preload-demo-btn" class="settings-action-btn secondary" data-i18n="reloadDemo">Reload Demo</button>
+      </div>
+
+      <div class="settings-option">
+        <div class="option-info">
+          <span class="option-title" data-i18n="dangerZone">Danger Zone</span>
+          <span class="option-desc" data-i18n="dangerZoneDesc">Irreversibly delete all application data</span>
+        </div>
+        <button id="clear-database-btn" class="settings-action-btn danger" data-i18n="deleteAll">Delete All</button>
+      </div>
+
+      <div class="settings-app-info">
+        <svg class="info-icon"><use href="#icon-info"></use></svg>
+        <span data-i18n="appInfo">FlowCal v1.0.0 • Runs locally and offline.</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Slide-Up Bottom Sheet: Login Screen -->
+  <div id="login-sheet" class="bottom-sheet login-modal-sheet">
+    <div class="sheet-drag-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n="signInTitle">Sign In to FlowCal</h3>
+      <button id="close-login-btn" class="sheet-close-btn" aria-label="Close Login">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-content login-content">
+      <div class="login-branding">
+        <svg class="brand-icon large" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 56px; height: 56px; color: var(--primary-color); margin-bottom: 12px;">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <path d="M8 14h8M9 18h6"></path>
+        </svg>
+        <h2 class="login-app-name" style="font-size: 24px; font-weight: 900; margin-bottom: 8px;">FlowCal</h2>
+        <p class="login-tagline" data-i18n="loginTagline" style="font-size: 13.5px; color: var(--text-secondary); text-align: center; max-width: 280px; line-height: 1.4;">Continuous rolling timeline calendar. Sync your schedule across devices.</p>
+      </div>
+      
+      <!-- Google Sign In Button Container -->
+      <div class="login-actions" style="display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; margin-top: 12px;">
+        <div id="google-signin-btn-container" class="google-btn-wrapper" style="min-height: 44px; display: flex; align-items: center; justify-content: center;">
+          <!-- GIS button renders here -->
+        </div>
+        
+        <div class="or-divider" style="display: flex; align-items: center; width: 80%; gap: 12px; margin: 4px 0;">
+          <span style="flex-grow: 1; height: 1px; background: var(--border-color);"></span>
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;" data-i18n="orText">or</span>
+          <span style="flex-grow: 1; height: 1px; background: var(--border-color);"></span>
+        </div>
+        
+        <button id="demo-login-btn" class="form-btn btn-secondary demo-login-btn" style="width: 100%; max-width: 320px; font-size: 13.5px; padding: 12px;">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 4px;"><use href="#icon-user"></use></svg>
+          <span data-i18n="demoSignIn">Sign In with Demo Account</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Popover / Dropdown Modal -->
+  <div id="profile-popover" class="profile-popover hidden">
+    <div class="profile-popover-header">
+      <img id="popover-avatar" class="popover-avatar-img" src="" alt="Profile Image">
+      <div class="profile-popover-info">
+        <h4 id="popover-name">User Name</h4>
+        <span id="popover-email">user@example.com</span>
+      </div>
+    </div>
+    <div class="profile-popover-body">
+      <div class="sync-status-container">
+        <div class="sync-status-indicator online"></div>
+        <span id="sync-status-text">Cloud Sync Ready</span>
+      </div>
+      <button id="popover-logout-btn" class="popover-btn logout-btn">
+        <svg class="popover-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span data-i18n="logout">Log Out</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>
