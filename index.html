@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- External stylesheet -->
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=8">
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -132,23 +132,8 @@
       
       <div class="sidebar-section">
         <h4 class="sidebar-section-title" data-i18n="categories">Categories</h4>
-        <div class="sidebar-categories-list">
-          <div class="sidebar-cat-item">
-            <span class="cat-dot" style="background-color: var(--personal-color);"></span>
-            <span data-i18n="catPersonal">Personal</span>
-          </div>
-          <div class="sidebar-cat-item">
-            <span class="cat-dot" style="background-color: var(--school-color);"></span>
-            <span data-i18n="catSchool">Study</span>
-          </div>
-          <div class="sidebar-cat-item">
-            <span class="cat-dot" style="background-color: var(--work-color);"></span>
-            <span data-i18n="catWork">Work</span>
-          </div>
-          <div class="sidebar-cat-item">
-            <span class="cat-dot" style="background-color: var(--health-color);"></span>
-            <span data-i18n="catHealth">Fitness</span>
-          </div>
+        <div class="sidebar-categories-list" id="sidebar-categories-list">
+          <!-- Dynamic rendering -->
         </div>
       </div>
 
@@ -387,10 +372,7 @@
           <div class="quick-add-row">
             <input type="time" id="quick-time-field" class="quick-add-input" value="12:00">
             <select id="quick-cat-field" class="quick-add-input">
-              <option value="personal" data-i18n="catPersonal">Personal</option>
-              <option value="school" data-i18n="catSchool">Study</option>
-              <option value="work" data-i18n="catWork">Work</option>
-              <option value="health" data-i18n="catHealth">Fitness</option>
+              <!-- Dynamic options -->
             </select>
           </div>
           <button type="submit" class="quick-add-btn" data-i18n="saveEvent">Save Event</button>
@@ -483,23 +465,8 @@
 
       <div class="form-group">
         <label class="form-label" data-i18n="category">Category</label>
-        <div class="category-chips-wrapper">
-          <label class="chip-container">
-            <input type="radio" name="category" value="personal" checked>
-            <span class="chip chip-personal" data-i18n="catPersonal">Personal</span>
-          </label>
-          <label class="chip-container">
-            <input type="radio" name="category" value="school">
-            <span class="chip chip-school" data-i18n="catSchool">Study</span>
-          </label>
-          <label class="chip-container">
-            <input type="radio" name="category" value="work">
-            <span class="chip chip-work" data-i18n="catWork">Work</span>
-          </label>
-          <label class="chip-container">
-            <input type="radio" name="category" value="health">
-            <span class="chip chip-health" data-i18n="catHealth">Fitness</span>
-          </label>
+        <div class="category-chips-wrapper" id="event-category-chips-wrapper">
+          <!-- Dynamic chips -->
         </div>
       </div>
 
@@ -634,27 +601,21 @@
           <span class="option-title" data-i18n="categoryColors">Category Colors</span>
           <span class="option-desc" data-i18n="categoryColorsDesc">Customize event category highlights</span>
         </div>
-        <div class="color-pickers-grid">
-          <div class="color-picker-item">
-            <span class="color-dot" id="color-dot-personal" style="background-color: var(--personal-color);"></span>
-            <label for="color-input-personal" data-i18n="catPersonal">Personal</label>
-            <input type="color" id="color-input-personal" value="#FF6B6B">
-          </div>
-          <div class="color-picker-item">
-            <span class="color-dot" id="color-dot-school" style="background-color: var(--school-color);"></span>
-            <label for="color-input-school" data-i18n="catSchool">Study</label>
-            <input type="color" id="color-input-school" value="#2EC4B6">
-          </div>
-          <div class="color-picker-item">
-            <span class="color-dot" id="color-dot-work" style="background-color: var(--work-color);"></span>
-            <label for="color-input-work" data-i18n="catWork">Work</label>
-            <input type="color" id="color-input-work" value="#4361EE">
-          </div>
-          <div class="color-picker-item">
-            <span class="color-dot" id="color-dot-health" style="background-color: var(--health-color);"></span>
-            <label for="color-input-health" data-i18n="catHealth">Fitness</label>
-            <input type="color" id="color-input-health" value="#F77F00">
-          </div>
+        <div class="color-pickers-grid" id="settings-color-pickers-grid">
+          <!-- Dynamic rendering -->
+        </div>
+      </div>
+
+      <!-- Preference: Manage Categories -->
+      <div class="settings-option-vertical" style="margin-top: 10px;">
+        <div class="option-info">
+          <span class="option-title" data-i18n="addCustomCategoryTitle">Add Custom Category</span>
+          <span class="option-desc" data-i18n="addCustomCategoryDesc">Create a new category with a custom name and color</span>
+        </div>
+        <div class="add-category-form" style="display: flex; gap: 8px; margin-top: 8px; align-items: center; width: 100%;">
+          <input type="text" id="new-cat-name" class="settings-days-input" style="flex-grow: 1; text-align: left; padding: 8px 12px; width: auto;" placeholder="Category name..." data-i18n-placeholder="newCategoryPlaceholder">
+          <input type="color" id="new-cat-color" value="#4F46E5" style="width: 38px; height: 38px; border: none; border-radius: var(--radius-md); padding: 0; cursor: pointer; background: none;">
+          <button type="button" id="add-cat-btn" class="settings-action-btn secondary" style="padding: 10px 16px; font-weight: 700; height: 38px; cursor: pointer;">+</button>
         </div>
       </div>
 
@@ -794,6 +755,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

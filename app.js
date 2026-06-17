@@ -37,6 +37,9 @@ const i18n = {
     catSchool: 'Study',
     catWork: 'Work',
     catHealth: 'Fitness',
+    catMeet: 'Appointment',
+    catHobby: 'Hobby',
+    catTask: 'Task',
 
     // Event Form
     createEvent: 'Create New Event',
@@ -98,6 +101,9 @@ const i18n = {
     upcomingEvents: 'Upcoming Events',
     dDayReminders: 'D-Day Countdown',
     quickAddTitle: 'Quick Add Event',
+    addCustomCategoryTitle: 'Add Custom Category',
+    addCustomCategoryDesc: 'Create a new category with a custom name and color',
+    newCategoryPlaceholder: 'Category name...',
     keyboardShortcutsTitle: 'Keyboard Shortcuts',
     shortcutToday: 'Go to Today',
     shortcutPrev: 'Previous week / view duration',
@@ -233,6 +239,9 @@ const i18n = {
     catSchool: '학업',
     catWork: '업무',
     catHealth: '운동',
+    catMeet: '약속',
+    catHobby: '취미',
+    catTask: '과제',
 
     // Event Form
     createEvent: '새 일정 만들기',
@@ -294,6 +303,9 @@ const i18n = {
     upcomingEvents: '다가오는 일정',
     dDayReminders: '디데이 남은 일정',
     quickAddTitle: '빠른 일정 추가',
+    addCustomCategoryTitle: '커스텀 카테고리 추가',
+    addCustomCategoryDesc: '새로운 이름과 색상의 카테고리를 만듭니다',
+    newCategoryPlaceholder: '카테고리 이름...',
     keyboardShortcutsTitle: '단축키 안내',
     shortcutToday: '오늘로 이동',
     shortcutPrev: '이전 주 / 보기 기간 이동',
@@ -408,8 +420,25 @@ function t(key) {
 
 // Helper: get the category display name for a category value
 function categoryName(catValue) {
-  const map = { personal: 'catPersonal', school: 'catSchool', work: 'catWork', health: 'catHealth' };
-  return t(map[catValue] || catValue);
+  const map = {
+    personal: 'catPersonal',
+    school: 'catSchool',
+    work: 'catWork',
+    health: 'catHealth',
+    meet: 'catMeet',
+    hobby: 'catHobby',
+    task: 'catTask'
+  };
+  if (map[catValue]) {
+    return t(map[catValue]);
+  }
+  if (state.settings && state.settings.categories) {
+    const customCat = state.settings.categories.find(c => c.id === catValue);
+    if (customCat) {
+      return customCat.name;
+    }
+  }
+  return catValue;
 }
 
 // --- Application State ---
@@ -427,8 +456,20 @@ const state = {
       personal: '#FF6B6B',
       school: '#2EC4B6',
       work: '#4361EE',
-      health: '#F77F00'
+      health: '#F77F00',
+      meet: '#845EF7',
+      hobby: '#E599F7',
+      task: '#099268'
     },
+    categories: [
+      { id: 'personal', name: 'Personal', isDefault: true, color: '#FF6B6B' },
+      { id: 'school', name: 'Study', isDefault: true, color: '#2EC4B6' },
+      { id: 'work', name: 'Work', isDefault: true, color: '#4361EE' },
+      { id: 'health', name: 'Fitness', isDefault: true, color: '#F77F00' },
+      { id: 'meet', name: 'Appointment', isDefault: true, color: '#845EF7' },
+      { id: 'hobby', name: 'Hobby', isDefault: true, color: '#E599F7' },
+      { id: 'task', name: 'Task', isDefault: true, color: '#099268' }
+    ],
     googleClientId: '',
     syncEnabled: false
   },
@@ -438,6 +479,222 @@ const state = {
   currentMobileTab: 'calendar',
   user: null
 };
+
+// --- Custom Category Manager Rendering Functions ---
+function renderSidebarCategories() {
+  const container = document.getElementById('sidebar-categories-list');
+  if (!container) return;
+  container.innerHTML = '';
+  
+  state.settings.categories.forEach(cat => {
+    const item = document.createElement('div');
+    item.className = 'sidebar-cat-item';
+    
+    const dot = document.createElement('span');
+    dot.className = 'cat-dot';
+    dot.style.backgroundColor = cat.color;
+    
+    const label = document.createElement('span');
+    label.textContent = categoryName(cat.id);
+    
+    item.appendChild(dot);
+    item.appendChild(label);
+    container.appendChild(item);
+  });
+}
+
+function renderEventFormChips() {
+  const wrapper = document.getElementById('event-category-chips-wrapper');
+  if (!wrapper) return;
+  
+  const checkedInput = wrapper.querySelector('input[name="category"]:checked');
+  const checkedVal = checkedInput ? checkedInput.value : 'personal';
+  
+  wrapper.innerHTML = '';
+  
+  state.settings.categories.forEach((cat, idx) => {
+    const container = document.createElement('label');
+    container.className = 'chip-container';
+    
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'category';
+    input.value = cat.id;
+    if (cat.id === checkedVal) {
+      input.checked = true;
+    }
+    
+    const span = document.createElement('span');
+    span.className = `chip chip-${cat.id}`;
+    span.style.setProperty('--c-color', cat.color);
+    span.textContent = categoryName(cat.id);
+    
+    container.appendChild(input);
+    container.appendChild(span);
+    wrapper.appendChild(container);
+  });
+}
+
+function renderQuickAddOptions() {
+  const select = DOM.quickCatField;
+  if (!select) return;
+  
+  const currentVal = select.value || 'personal';
+  select.innerHTML = '';
+  
+  state.settings.categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat.id;
+    opt.textContent = categoryName(cat.id);
+    if (cat.id === currentVal) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  });
+}
+
+function renderSettingsCategories() {
+  const grid = document.getElementById('settings-color-pickers-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  
+  state.settings.categories.forEach(cat => {
+    const item = document.createElement('div');
+    item.className = 'color-picker-item';
+    item.setAttribute('data-cat-id', cat.id);
+    
+    const dot = document.createElement('span');
+    dot.className = 'color-dot';
+    dot.style.backgroundColor = cat.color;
+    
+    const label = document.createElement('label');
+    label.textContent = categoryName(cat.id);
+    
+    const rightGroup = document.createElement('div');
+    rightGroup.style.marginLeft = 'auto';
+    rightGroup.style.display = 'flex';
+    rightGroup.style.alignItems = 'center';
+    rightGroup.style.gap = '8px';
+    
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = cat.color;
+    
+    input.addEventListener('input', (e) => {
+      const newColor = e.target.value;
+      cat.color = newColor;
+      state.settings.colors[cat.id] = newColor;
+      
+      document.documentElement.style.setProperty(`--${cat.id}-color`, newColor);
+      dot.style.backgroundColor = newColor;
+      
+      const chipEl = document.querySelector(`.chip-${cat.id}`);
+      if (chipEl) chipEl.style.setProperty('--c-color', newColor);
+    });
+    
+    input.addEventListener('change', () => {
+      saveSettings();
+      renderCalendar(DOM.activeGrid, state.pivotDate);
+      renderSelectedDayEvents();
+      renderRightPanelLists();
+      renderSidebarCategories();
+    });
+    
+    dot.addEventListener('click', () => {
+      input.click();
+    });
+    
+    rightGroup.appendChild(input);
+    
+    if (!cat.isDefault) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'delete-cat-btn';
+      delBtn.innerHTML = '&times;';
+      delBtn.style.color = 'var(--danger-color)';
+      delBtn.style.fontWeight = '700';
+      delBtn.style.fontSize = '20px';
+      delBtn.style.padding = '0 6px';
+      delBtn.style.cursor = 'pointer';
+      delBtn.style.background = 'none';
+      delBtn.style.border = 'none';
+      
+      delBtn.addEventListener('click', () => {
+        deleteCustomCategory(cat.id);
+      });
+      
+      rightGroup.appendChild(delBtn);
+    }
+    
+    item.appendChild(dot);
+    item.appendChild(label);
+    item.appendChild(rightGroup);
+    grid.appendChild(item);
+  });
+}
+
+function addCustomCategory(name, color) {
+  const trimmedName = name.trim();
+  if (!trimmedName) return;
+  
+  const catId = 'cat_' + Date.now();
+  
+  const newCat = {
+    id: catId,
+    name: trimmedName,
+    isDefault: false,
+    color: color || '#4F46E5'
+  };
+  
+  state.settings.categories.push(newCat);
+  state.settings.colors[catId] = newCat.color;
+  
+  document.documentElement.style.setProperty(`--${catId}-color`, newCat.color);
+  
+  saveSettings();
+  
+  renderSidebarCategories();
+  renderEventFormChips();
+  renderQuickAddOptions();
+  renderSettingsCategories();
+  
+  const nameInput = document.getElementById('new-cat-name');
+  if (nameInput) nameInput.value = '';
+}
+
+function deleteCustomCategory(catId) {
+  const lang = state._effectiveLang || getEffectiveLanguage();
+  const cat = state.settings.categories.find(c => c.id === catId);
+  if (!cat) return;
+  
+  const confirmMsg = lang === 'ko' 
+    ? `카테고리 "${cat.name}"을(를) 삭제하시겠습니까? 이 카테고리의 모든 일정은 '개인' 카테고리로 변경됩니다.`
+    : `Are you sure you want to delete category "${cat.name}"? All events under this category will be moved to 'Personal'.`;
+    
+  if (confirm(confirmMsg)) {
+    delete state.settings.colors[catId];
+    
+    state.settings.categories = state.settings.categories.filter(c => c.id !== catId);
+    
+    state.events.forEach(evt => {
+      if (evt.category === catId) {
+        evt.category = 'personal';
+      }
+    });
+    
+    saveSettings();
+    saveDatabase();
+    
+    renderSidebarCategories();
+    renderEventFormChips();
+    renderQuickAddOptions();
+    renderSettingsCategories();
+    
+    renderCalendar(DOM.activeGrid, state.pivotDate);
+    renderSelectedDayEvents();
+    renderRightPanelLists();
+  }
+}
 
 // Resolve the effective language from the setting (handles 'auto')
 function getEffectiveLanguage() {
@@ -533,18 +790,8 @@ const DOM = {
   importDataBtn: document.getElementById('import-data-btn'),
   importFileInput: document.getElementById('import-file-input'),
   
-  colorInputs: {
-    personal: document.getElementById('color-input-personal'),
-    school: document.getElementById('color-input-school'),
-    work: document.getElementById('color-input-work'),
-    health: document.getElementById('color-input-health')
-  },
-  colorDots: {
-    personal: document.getElementById('color-dot-personal'),
-    school: document.getElementById('color-dot-school'),
-    work: document.getElementById('color-dot-work'),
-    health: document.getElementById('color-dot-health')
-  },
+  colorInputs: {},
+  colorDots: {},
   sidebar: document.getElementById('app-sidebar'),
   menuToggleBtn: document.getElementById('menu-toggle-btn'),
   sidebarTodayBtn: document.getElementById('sidebar-today-btn'),
@@ -640,6 +887,12 @@ function applyLanguage() {
       el.setAttribute('aria-label', val);
     }
   });
+
+  // Update dynamic categories UI
+  renderSidebarCategories();
+  renderEventFormChips();
+  renderQuickAddOptions();
+  renderSettingsCategories();
 }
 
 // ==========================================================================
@@ -796,6 +1049,26 @@ function migrateLocalStorage() {
 }
 
 function initSettings() {
+  const defaultColors = {
+    personal: '#FF6B6B',
+    school: '#2EC4B6',
+    work: '#4361EE',
+    health: '#F77F00',
+    meet: '#845EF7',
+    hobby: '#E599F7',
+    task: '#099268'
+  };
+
+  const defaultCategories = [
+    { id: 'personal', name: 'Personal', isDefault: true, color: '#FF6B6B' },
+    { id: 'school', name: 'Study', isDefault: true, color: '#2EC4B6' },
+    { id: 'work', name: 'Work', isDefault: true, color: '#4361EE' },
+    { id: 'health', name: 'Fitness', isDefault: true, color: '#F77F00' },
+    { id: 'meet', name: 'Appointment', isDefault: true, color: '#845EF7' },
+    { id: 'hobby', name: 'Hobby', isDefault: true, color: '#E599F7' },
+    { id: 'task', name: 'Task', isDefault: true, color: '#099268' }
+  ];
+
   // Clear settings to default first so old session is wiped
   state.settings = {
     theme: 'light',
@@ -803,12 +1076,8 @@ function initSettings() {
     language: 'auto',
     viewDuration: '21',
     customDuration: 21,
-    colors: {
-      personal: '#FF6B6B',
-      school: '#2EC4B6',
-      work: '#4361EE',
-      health: '#F77F00'
-    },
+    colors: { ...defaultColors },
+    categories: [...defaultCategories],
     googleClientId: '',
     syncEnabled: false
   };
@@ -817,7 +1086,24 @@ function initSettings() {
   const savedSettings = localStorage.getItem(key);
   if (savedSettings) {
     try {
-      state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+      const parsed = JSON.parse(savedSettings);
+      
+      if (!parsed.categories) {
+        parsed.categories = [...defaultCategories];
+        if (parsed.colors) {
+          parsed.categories.forEach(cat => {
+            if (parsed.colors[cat.id]) {
+              cat.color = parsed.colors[cat.id];
+            }
+          });
+        }
+      }
+      
+      state.settings = { ...state.settings, ...parsed };
+      
+      state.settings.categories.forEach(cat => {
+        state.settings.colors[cat.id] = cat.color;
+      });
     } catch (e) {
       console.error('Error parsing settings, resetting...', e);
     }
@@ -882,12 +1168,6 @@ function initSettings() {
   // Apply colors
   Object.keys(state.settings.colors).forEach(cat => {
     document.documentElement.style.setProperty(`--${cat}-color`, state.settings.colors[cat]);
-    if (DOM.colorInputs[cat]) {
-      DOM.colorInputs[cat].value = state.settings.colors[cat];
-    }
-    if (DOM.colorDots[cat]) {
-      DOM.colorDots[cat].style.backgroundColor = state.settings.colors[cat];
-    }
   });
 }
 
@@ -1563,6 +1843,8 @@ function openAddEventForm(date) {
   DOM.titleError.style.display = 'none';
   DOM.eventTitleField.classList.remove('invalid');
   
+  renderEventFormChips();
+  
   const defaultRadio = DOM.eventForm.querySelector('input[name="category"][value="personal"]');
   if (defaultRadio) defaultRadio.checked = true;
   
@@ -1586,6 +1868,8 @@ function openEditEventForm(evt) {
   DOM.deleteFormBtn.classList.remove('hidden');
   DOM.titleError.style.display = 'none';
   DOM.eventTitleField.classList.remove('invalid');
+  
+  renderEventFormChips();
   
   const catRadio = DOM.eventForm.querySelector(`input[name="category"][value="${evt.category}"]`);
   if (catRadio) catRadio.checked = true;
@@ -1624,6 +1908,8 @@ function openSettings() {
   if (DOM.languageSelect) {
     DOM.languageSelect.value = state.settings.language === 'auto' ? getEffectiveLanguage() : state.settings.language;
   }
+  
+  renderSettingsCategories();
   
   DOM.settingsSheet.classList.add('open');
   
@@ -1887,27 +2173,17 @@ function setupEventListeners() {
     renderCalendar(DOM.activeGrid, state.pivotDate);
   });
   
-  // Category Color Pickers
-  Object.keys(DOM.colorInputs).forEach(cat => {
-    DOM.colorInputs[cat].addEventListener('input', (e) => {
-      const newColor = e.target.value;
-      state.settings.colors[cat] = newColor;
-      
-      document.documentElement.style.setProperty(`--${cat}-color`, newColor);
-      DOM.colorDots[cat].style.backgroundColor = newColor;
+  // Add Custom Category button listener
+  const addCatBtn = document.getElementById('add-cat-btn');
+  if (addCatBtn) {
+    addCatBtn.addEventListener('click', () => {
+      const nameInput = document.getElementById('new-cat-name');
+      const colorInput = document.getElementById('new-cat-color');
+      if (nameInput && colorInput) {
+        addCustomCategory(nameInput.value, colorInput.value);
+      }
     });
-    
-    DOM.colorInputs[cat].addEventListener('change', () => {
-      saveSettings();
-      renderCalendar(DOM.activeGrid, state.pivotDate);
-      renderSelectedDayEvents();
-      renderRightPanelLists();
-    });
-    
-    DOM.colorDots[cat].addEventListener('click', () => {
-      DOM.colorInputs[cat].click();
-    });
-  });
+  }
   
   // Data management
   DOM.preloadDemoBtn.addEventListener('click', () => {
@@ -2175,6 +2451,24 @@ function setupEventListeners() {
       updateViewDuration('custom', e.target.value);
     });
   }
+
+  // Support scrolling (mouse wheel) directly on custom days input elements to increment/decrement days
+  [DOM.toolbarCustomDays, DOM.settingsCustomDays, DOM.sidebarCustomDays].forEach(inputEl => {
+    if (inputEl) {
+      inputEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        let val = parseInt(inputEl.value, 10);
+        if (isNaN(val)) val = 21;
+        if (e.deltaY < 0) {
+          val = Math.min(56, val + 1);
+        } else {
+          val = Math.max(7, val - 1);
+        }
+        inputEl.value = val;
+        updateViewDuration('custom', val);
+      });
+    }
+  });
 
   // --- FlowCal Search Logic ---
   if (DOM.searchToggleBtn) {
