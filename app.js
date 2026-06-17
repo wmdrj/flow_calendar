@@ -2596,7 +2596,7 @@ function initGoogleSignIn() {
     return;
   }
   
-  const clientId = state.settings.googleClientId || 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+  const clientId = state.settings.googleClientId || '196440398157-iqeob0hjfco3tjp77icq0vcr4nbrr7iq.apps.googleusercontent.com';
   
   try {
     google.accounts.id.initialize({
